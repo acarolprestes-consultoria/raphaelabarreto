@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTD · Reunião 2 — Raphaela Barreto</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; background: #f0ede8; color: #1a1a2e; min-height: 100vh; }
+  .page { max-width: 720px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* HEADER */
+  .hero { background: #0f1a2e; border-radius: 6px; padding: 36px 40px; margin-bottom: 24px; }
+  .hero-label { font-size: 10px; letter-spacing: .18em; color: #5a7a9a; text-transform: uppercase; margin-bottom: 10px; }
+  .hero-title { font-size: 26px; font-weight: 400; color: #e8e0d4; font-family: Georgia, serif; margin-bottom: 6px; }
+  .hero-meta { font-size: 12px; color: #5a7a9a; margin-bottom: 20px; }
+  .prog-label { display: flex; justify-content: space-between; font-size: 11px; color: #5a7a9a; margin-bottom: 5px; }
+  .prog-bar { background: #1e2d45; border-radius: 99px; height: 5px; overflow: hidden; }
+  .prog-fill { height: 100%; background: #c8a951; border-radius: 99px; transition: width .4s ease; }
+  .hero-done { font-size: 12px; color: #7a9ab0; margin-top: 8px; }
+
+  /* ALERT */
+  .alerta { background: #fff8e8; border: 1px solid #e8c84a; border-left: 3px solid #c8a951; border-radius: 4px;
+    padding: 12px 16px; font-size: 13px; color: #6b4e0a; margin-bottom: 24px; line-height: 1.6; }
+
+  /* FILTERS */
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+  .filter-btn { font-size: 11px; padding: 5px 12px; border-radius: 99px; border: 1px solid #c8c0b0;
+    background: #fff; color: #6a6050; cursor: pointer; transition: all .15s; }
+  .filter-btn:hover { border-color: #8a8070; color: #1a1a2e; }
+  .filter-btn.active { background: #c8a951; border-color: #c8a951; color: #0f1a2e; font-weight: 600; }
+
+  /* SECTION */
+  .section { margin-bottom: 32px; }
+  .section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-gold { background: #c8a951; }
+  .dot-blue { background: #2E75B6; }
+  .dot-teal { background: #1D9E75; }
+  .dot-gray { background: #888780; }
+  .section-lbl { font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: #8a8070; font-weight: 600; }
+  .section-cnt { font-size: 11px; color: #aaa098; margin-left: auto; }
+
+  /* ACTION CARDS */
+  .card { background: #fff; border: 1px solid #e0dcd6; border-radius: 5px; padding: 13px 16px;
+    margin-bottom: 4px; transition: opacity .2s; }
+  .card.done { opacity: .4; }
+  .card.hidden { display: none; }
+  .card-inner { display: flex; align-items: flex-start; gap: 12px; }
+  .chk { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid #c8c0b0; background: #fff;
+    cursor: pointer; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center;
+    transition: all .15s; }
+  .chk.checked { background: #c8a951; border-color: #c8a951; }
+  .chk svg { display: none; }
+  .chk.checked svg { display: block; }
+  .card-text { flex: 1; }
+  .card-main { font-size: 13.5px; color: #1a1a2e; line-height: 1.55; margin-bottom: 5px; }
+  .card.done .card-main { text-decoration: line-through; color: #aaa098; }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tag { font-size: 10px; padding: 2px 8px; border-radius: 99px; border: 1px solid; }
+  .tag-now { border-color: #E24B4A; color: #A32D2D; }
+  .tag-comp { border-color: #2E75B6; color: #1F4E79; }
+  .tag-tech { border-color: #0F6E56; color: #0F6E56; }
+
+  /* WAIT */
+  .wait-item { background: #f7f5f2; border: 1px solid #e0dcd6; border-radius: 5px; padding: 12px 16px;
+    margin-bottom: 4px; display: flex; gap: 12px; align-items: flex-start; }
+  .wait-icon { font-size: 16px; margin-top: 0; flex-shrink: 0; color: #c8a951; }
+  .wait-main { font-size: 13.5px; color: #1a1a2e; margin-bottom: 3px; }
+  .wait-of { font-size: 12px; color: #8a8070; }
+  .wait-when { font-size: 11px; color: #c8a951; margin-top: 3px; font-weight: 600; }
+
+  /* PROJECTS */
+  .proj-card { background: #fff; border: 1px solid #e0dcd6; border-radius: 5px; padding: 13px 16px; margin-bottom: 4px; }
+  .proj-title { font-size: 13.5px; font-weight: 600; color: #1a1a2e; margin-bottom: 6px; }
+  .proj-next { font-size: 12.5px; color: #1F4E79; padding: 6px 10px; background: #eaf3fb;
+    border-left: 2px solid #2E75B6; border-radius: 0 3px 3px 0; margin-bottom: 4px; }
+  .proj-then { font-size: 11.5px; color: #8a8070; padding-left: 4px; }
+
+  /* CALENDAR */
+  .cal-wrap { background: #fff; border: 1px solid #e0dcd6; border-radius: 5px; padding: 4px 16px; }
+  .cal-row { display: flex; gap: 16px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #eceae6; }
+  .cal-row:last-child { border-bottom: none; }
+  .cal-date { font-size: 11px; color: #c8a951; font-weight: 600; min-width: 110px; padding-top: 1px; letter-spacing: .03em; }
+  .cal-event { font-size: 13px; color: #1a1a2e; line-height: 1.5; }
+
+  /* DECISIONS */
+  .dec-card { padding: 12px 14px; background: #f7f5f2; border-radius: 4px; margin-bottom: 4px;
+    border-left: 2px solid #c8c0b0; }
+  .dec-topic { font-size: 10px; color: #8a8070; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; font-weight: 600; }
+  .dec-body { font-size: 13px; color: #3a3830; line-height: 1.6; }
+
+  /* REVIEW */
+  .rev-wrap { background: #fff; border: 1px solid #e0dcd6; border-radius: 5px; padding: 4px 16px; }
+  .rev-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #eceae6; }
+  .rev-row:last-child { border-bottom: none; }
+  .rev-chk { width: 17px; height: 17px; border-radius: 4px; border: 1.5px solid #c8c0b0; background: #fff;
+    cursor: pointer; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center;
+    transition: all .15s; }
+  .rev-chk.checked { background: #1D9E75; border-color: #1D9E75; }
+  .rev-chk svg { display: none; }
+  .rev-chk.checked svg { display: block; }
+  .rev-text { font-size: 13px; color: #1a1a2e; line-height: 1.5; }
+
+  /* FOOTER */
+  .footer { background: #0f1a2e; border-radius: 6px; padding: 20px 32px; margin-top: 40px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .footer-q { font-size: 13px; color: #7a9ab0; font-style: italic; font-family: Georgia, serif; }
+  .footer-name { font-size: 11px; color: #4a6a8a; }
+
+  @media (max-width: 480px) {
+    .page { padding: 24px 16px 60px; }
+    .hero { padding: 24px 20px; }
+    .cal-date { min-width: 80px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="hero-label">GTD · Reunião 2</div>
+    <div class="hero-title">Execução — Raphaela Barreto</div>
+    <div class="hero-meta">14 de abril de 2026 &nbsp;·&nbsp; <span id="done-count">0 de 14 ações concluídas</span></div>
+    <div class="prog-label"><span>Progresso geral</span><span id="pct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  </div>
+
+  <div class="alerta">
+    ⚑ &nbsp;Prioridade crítica antes de qualquer contato com as clientes: testar o fluxo de transcrição e enviar a proposta da Eliane em até 24h.
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all',this)">Todas</button>
+    <button class="filter-btn" onclick="setFilter('comp',this)">@comunicação</button>
+    <button class="filter-btn" onclick="setFilter('tech',this)">@técnico</button>
+    <button class="filter-btn" onclick="setFilter('now',this)">Urgente</button>
+  </div>
+
+  <!-- COMUNICAÇÃO -->
+  <div class="section">
+    <div class="section-head">
+      <div class="dot dot-gold"></div>
+      <span class="section-lbl">Próximas ações · @comunicação</span>
+      <span class="section-cnt" id="cnt-comp"></span>
+    </div>
+    <div id="grp-comp">
+      <div class="card" data-id="a1" data-tags="comp now">
+        <div class="card-inner">
+          <div class="chk" onclick="toggle(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#0f1a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="card-text">
+            <div class="card-main">Enviar proposta da Eliane pelo WhatsApp com prazo de 24h — ela está esperando</div>
+            <div class="tags"><span class="tag tag-now">urgente</span><span class="tag tag-comp">@comunicação</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" data-id="a2" data-tags="comp now">
+        <div class="card-inner">
+          <div class="chk" onclick="toggle(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#0f1a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="card-text">
+            <div class="card-main">Editar proposta da Pryscila: reduzir entregáveis, ajustar para 60 min por sessão e enviar</div>
+            <div class="tags"><span class="tag tag-now">urgente</span><span class="tag tag-comp">@comunicação</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" data-id="a3" data-tags="comp">
+        <div class="card-inner">
+          <div class="chk" onclick="toggle(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#0f1a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="card-text">
+            <div class="card-main">Registrar o texto de contorno para objeção de preço: oferecer cadastro no Clube dos Autores como bônus — nunca desconto</div>
+            <div class="tags"><span class="tag tag-comp">@comunicação</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TÉCNICO -->
+  <div class="section">
+    <div class="section-head">
+      <div class="dot dot-blue"></div>
+      <span class="section-lbl">Próximas ações · @técnico</span>
+      <span class="section-cnt" id="cnt-tech"></span>
+    </div>
+    <div id="grp-tech">
+      <div class="card" data-id="b1" data-tags="tech now">
+        <div class="card-inner">
+          <div class="chk" onclick="toggle(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#0f1a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="card-text">
+            <div class="card-main">Testar digitação por voz no Google Docs e avaliar qualidade da transcrição</div>
+            <div class="tags"><span class="tag tag-now">urgente</span><span class="tag tag-tech">@técnico</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" data-id="b2" data-tags="tech now">
+        <div class="card-inner">
+          <div class="chk" onclick="toggle(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#0f1a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="card-text">
+            <div class="card-main">Testar gravação de áudio no WhatsApp e fluxo de download dos arquivos .opus no computador</div>
+            <div class="tags"><span class="tag tag-now">urgente</span><span class="tag tag-tech">@técnico</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" data-id="b3" data-tags="tech now">
+        <div class="card-inner">
+          <div class="chk" onclick="toggle(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#0f1a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="card-text">
+            <div class="card-main">Pesquisar e testar conversão .opus → MP4 (ferramenta gratuita). Definir plano A + plano B antes do encontro 01 com Eliane</div>
+            <div class="tags"><span class="tag tag-now">urgente</span><span class="tag tag-tech">@técnico</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" data-id="b4" data-tags="tech">
+        <div class="card-inner">
+          <div class="chk" onclick="toggle(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#0f1a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="card-text">
+            <div class="card-main">Finalizar instalação da extensão do Claude no Chrome e conectar o Google Drive</div>
+            <div class="tags"><span class="tag tag-tech">@técnico</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" data-id="b5" data-tags="tech">
+        <div class="card-inner">
+          <div class="chk" onclick="toggle(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#0f1a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="card-text">
+            <div class="card-main">Criar projeto no Claude para Eliane e projeto separado para Pryscila</div>
+            <div class="tags"><span class="tag tag-tech">@técnico</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" data-id="b6" data-tags="tech">
+        <div class="card-inner">
+          <div class="chk" onclick="toggle(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#0f1a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="card-text">
+            <div class="card-main">Criar pasta no Google Drive para arquivos da Eliane + pasta do método com propostas e prompts produzidos até agora</div>
+            <div class="tags"><span class="tag tag-tech">@técnico</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" data-id="b7" data-tags="tech">
+        <div class="card-inner">
+          <div class="chk" onclick="toggle(this)"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#0f1a2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="card-text">
+            <div class="card-main">Criar planilha de registro de horas: data, cliente, duração, tipo de atividade (exigência institucional e proteção própria)</div>
+            <div class="tags"><span class="tag tag-tech">@técnico</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGUARDANDO -->
+  <div class="section">
+    <div class="section-head">
+      <div class="dot dot-gray"></div>
+      <span class="section-lbl">Aguardando</span>
+    </div>
+    <div class="wait-item">
+      <div class="wait-icon">◷</div>
+      <div>
+        <div class="wait-main">Autorização da universidade</div>
+        <div class="wait-of">Depende: reunião do departamento</div>
+        <div class="wait-when">Cobrar resultado na terça-feira</div>
+      </div>
+    </div>
+    <div class="wait-item">
+      <div class="wait-icon">◷</div>
+      <div>
+        <div class="wait-main">Contrato assinado e devolvido</div>
+        <div class="wait-of">Depende: Rapha assinar e enviar para Carol</div>
+        <div class="wait-when">Antes da 3ª reunião — primeira semana de abril</div>
+      </div>
+    </div>
+    <div class="wait-item">
+      <div class="wait-icon">◷</div>
+      <div>
+        <div class="wait-main">Logo de Carol em PNG</div>
+        <div class="wait-of">Depende: amiga publicitária de Carol</div>
+        <div class="wait-when">Sem data fixada — aguardar</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJETOS -->
+  <div class="section">
+    <div class="section-head">
+      <div class="dot dot-teal"></div>
+      <span class="section-lbl">Projetos em aberto</span>
+    </div>
+    <div class="proj-card">
+      <div class="proj-title">Fechar proposta da Pryscila</div>
+      <div class="proj-next">Próxima ação: editar PowerPoint — reduzir entregáveis e ajustar para 60 min</div>
+      <div class="proj-then">Depois: enviar via WhatsApp com mensagem direta e sem formalidade excessiva</div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-title">Preparar encontro 01 com Eliane</div>
+      <div class="proj-next">Próxima ação: concluir testes técnicos do fluxo de transcrição (plano A + plano B)</div>
+      <div class="proj-then">Depois: preparar roteiro do encontro 01 com base na proposta finalizada</div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-title">Organizar infraestrutura de trabalho</div>
+      <div class="proj-next">Próxima ação: criar pastas no Drive + projetos no Claude para cada cliente</div>
+      <div class="proj-then">Depois: planilha de horas + padrão de nomenclatura de arquivos</div>
+    </div>
+  </div>
+
+  <!-- CALENDÁRIO -->
+  <div class="section">
+    <div class="section-head">
+      <div class="dot dot-gold"></div>
+      <span class="section-lbl">Calendário</span>
+    </div>
+    <div class="cal-wrap">
+      <div class="cal-row">
+        <span class="cal-date">Terça-feira</span>
+        <span class="cal-event">Reunião do departamento — confirmar resultado da autorização institucional</span>
+      </div>
+      <div class="cal-row">
+        <span class="cal-date">1ª sem. de abril</span>
+        <span class="cal-event">3ª reunião com Carol (conforme Guia de Bordo)</span>
+      </div>
+      <div class="cal-row">
+        <span class="cal-date">Setembro 2026</span>
+        <span class="cal-event">Prazo final: manuscrito da Eliane entregue</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DECISÕES -->
+  <div class="section">
+    <div class="section-head">
+      <div class="dot dot-gray"></div>
+      <span class="section-lbl">Decisões registradas — referência</span>
+    </div>
+    <div class="dec-card">
+      <div class="dec-topic">Precificação</div>
+      <div class="dec-body">Eliane: R$ 3.600 mantido. Nunca baixar o valor — objeção de preço se responde com bônus do Clube dos Autores, não com desconto. Pryscila: formato de 60 min justifica valor inferior.</div>
+    </div>
+    <div class="dec-card">
+      <div class="dec-topic">Fluxo de trabalho com Eliane</div>
+      <div class="dec-body">Eliane grava (WhatsApp, celular ou Google Docs com microfone). Rapha recebe, transcreve e refina no Claude. Formatação também fica com Rapha. Eliane revisa capítulo a capítulo com prompt padrão que Rapha vai preparar.</div>
+    </div>
+    <div class="dec-card">
+      <div class="dec-topic">Uso de créditos no Claude</div>
+      <div class="dec-body">Trabalhar sempre em .txt colado na conversa, nunca upload de arquivo formatado. Formatação final fica para o encerramento. Carol pode fazer formatação pelo plano dela para economizar créditos de Rapha.</div>
+    </div>
+    <div class="dec-card">
+      <div class="dec-topic">Proposta para a cliente</div>
+      <div class="dec-body">O documento detalhado é instrumento interno de Rapha. Para a cliente, usar versão resumida ou slides. Proposta pode ir pelo WhatsApp sem cerimônia.</div>
+    </div>
+    <div class="dec-card">
+      <div class="dec-topic">Cronograma Eliane</div>
+      <div class="dec-body">Esqueleto do livro foi deslocado para o encontro 03, não o 01. O encontro 01 foca em: levantamento do material existente + estrutura inicial + cronograma de gravações. Não comprometer entregável que depende do material que ela ainda vai produzir.</div>
+    </div>
+    <div class="dec-card">
+      <div class="dec-topic">Clube dos Autores</div>
+      <div class="dec-body">Só mencionar no último encontro, quando o manuscrito estiver pronto. Se ela perguntar antes: "pode deixar, no final eu te oriento". Cadastramento pode ser vendido como consultoria adicional ou oferecido como bônus se ela objetar o preço.</div>
+    </div>
+  </div>
+
+  <!-- REVISÃO SEMANAL -->
+  <div class="section">
+    <div class="section-head">
+      <div class="dot dot-teal"></div>
+      <span class="section-lbl">Revisão semanal — toda segunda-feira</span>
+    </div>
+    <div class="rev-wrap">
+      <div class="rev-row">
+        <div class="rev-chk" onclick="toggleRev(this)"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="rev-text">Verifiquei tudo que está aguardando (autorização, assinaturas, retornos)?</div>
+      </div>
+      <div class="rev-row">
+        <div class="rev-chk" onclick="toggleRev(this)"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="rev-text">Tenho o roteiro do próximo encontro com as clientes preparado?</div>
+      </div>
+      <div class="rev-row">
+        <div class="rev-chk" onclick="toggleRev(this)"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="rev-text">Os arquivos das clientes estão organizados com nomenclatura padrão nas pastas corretas?</div>
+      </div>
+      <div class="rev-row">
+        <div class="rev-chk" onclick="toggleRev(this)"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="rev-text">Registrei as horas da semana anterior na planilha?</div>
+      </div>
+      <div class="rev-row">
+        <div class="rev-chk" onclick="toggleRev(this)"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="rev-text">Há dúvida operacional que precisa ir para o grupo com Carol antes do próximo encontro?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-q">A consultora que o mercado precisa sabe organizar o que sabe e cobrar pelo que entrega.</span>
+    <span class="footer-name">Carol Prestes · Consultoria em Aprendizagem Digital</span>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 14;
+  const state = {};
+
+  function save() { try { localStorage.setItem('gtd_r2_rapha', JSON.stringify(state)); } catch(e) {} }
+  function load() { try { const s = localStorage.getItem('gtd_r2_rapha'); if(s) Object.assign(state, JSON.parse(s)); } catch(e) {} }
+
+  function updateProgress() {
+    const done = Object.values(state).filter(Boolean).length;
+    const pct = Math.round(done / TOTAL * 100);
+    document.getElementById('prog').style.width = pct + '%';
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('done-count').textContent = done + ' de ' + TOTAL + ' ações concluídas';
+  }
+
+  function updateCounts() {
+    ['comp','tech'].forEach(function(g) {
+      const cards = document.querySelectorAll('#grp-' + g + ' .card:not(.hidden)');
+      const done = [...cards].filter(c => c.classList.contains('done')).length;
+      const el = document.getElementById('cnt-' + g);
+      if(el) el.textContent = done + '/' + cards.length;
+    });
+  }
+
+  function toggle(box) {
+    const card = box.closest('.card');
+    const id = card.dataset.id;
+    state[id] = !state[id];
+    box.classList.toggle('checked', state[id]);
+    card.classList.toggle('done', state[id]);
+    save();
+    updateProgress();
+    updateCounts();
+  }
+
+  function toggleRev(box) { box.classList.toggle('checked'); }
+
+  function setFilter(f, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.card[data-id]').forEach(c => {
+      if(f === 'all') { c.classList.remove('hidden'); }
+      else { c.classList.toggle('hidden', !(c.dataset.tags || '').includes(f)); }
+    });
+    updateCounts();
+  }
+
+  load();
+  document.querySelectorAll('.card[data-id]').forEach(c => {
+    if(state[c.dataset.id]) {
+      c.classList.add('done');
+      c.querySelector('.chk').classList.add('checked');
+    }
+  });
+  updateProgress();
+  updateCounts();
+</script>
+</body>
+</html>
